@@ -16,38 +16,13 @@
 spring:
   application:
     name: ccae
-  # Replace by 'prod, faker' to add the faker context and have sample data loaded in production
-  liquibase:
-    contexts: test
-  jackson:
-    datatype:
-      datetime:
-        write-durations-as-timestamps: false
-  mail:
-    host: localhost
-  main:
-    allow-bean-definition-overriding: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration,classpath:db/test-migration
   messages:
     basename: i18n/messages
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          authority-prefix: ''
-          authorities-claim-name: auth
-  task:
-    execution:
-      thread-name-prefix: ccae-task-
-      pool:
-        core-size: 1
-        max-size: 50
-        queue-capacity: 10000
-    scheduling:
-      thread-name-prefix: ccae-scheduling-
-      pool:
-        size: 20
-  thymeleaf:
-    mode: HTML
+
+  # Replace by 'prod, faker' to add the faker context and have sample data loaded in production
 
 server:
   port: 10344

@@ -2,7 +2,7 @@ apply plugin: "war"
 
 bootWar {
     webAppDirectory = layout.buildDirectory.dir("generated/webapp/")
-    mainClass = "org.enviro.cca.CcaeApp"
+    mainClass = "org.enviro.ccae.CcaeApp"
     includes = ["WEB-INF/**", "META-INF/**"]
 }
 

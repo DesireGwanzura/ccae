@@ -7,12 +7,11 @@ plugins {
     alias(libs.plugins.spring.boot)
     id "jhipster.docker-conventions"
     id "jhipster.code-quality-conventions"
-    id "org.liquibase.gradle"
     id "jhipster.node-gradle-conventions"
     // jhipster-needle-gradle-plugins - JHipster will add additional gradle plugins here
 }
 
-group = "org.enviro.cca"
+group = "org.enviro.ccae"
 version = "0.0.1-SNAPSHOT"
 
 description = ""
@@ -31,7 +30,6 @@ repositories {
 }
 
 apply from: "gradle/spring-boot.gradle"
-apply from: "gradle/liquibase.gradle"
 // jhipster-needle-gradle-apply-from - JHipster will add additional gradle scripts to be applied here
 
 idea {
@@ -62,7 +60,6 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-cache"
     implementation "org.springframework.boot:spring-boot-starter-data-jpa"
     implementation "org.springframework.boot:spring-boot-starter-jackson"
-    implementation "org.springframework.boot:spring-boot-starter-liquibase"
     implementation "org.springframework.boot:spring-boot-starter-mail"
     implementation "org.springframework.boot:spring-boot-starter-oauth2-resource-server"
     implementation "org.springframework.boot:spring-boot-starter-security"
@@ -106,4 +103,7 @@ dependencies {
     annotationProcessor "org.hibernate.orm:hibernate-processor"
     developmentOnly "org.springframework.boot:spring-boot-docker-compose"
     // jhipster-needle-gradle-dependency - JHipster will add additional dependencies here
+
+  implementation "org.springframework.boot:spring-boot-starter-flyway"
+  implementation "org.flywaydb:flyway-database-postgresql"
 }

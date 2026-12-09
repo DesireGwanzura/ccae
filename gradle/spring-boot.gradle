@@ -32,7 +32,7 @@ if (project.hasProperty("war")) {
 defaultTasks "bootRun"
 
 springBoot {
-    mainClass = "org.enviro.cca.CcaeApp"
+    mainClass = "org.enviro.ccae.CcaeApp"
 }
 
 test {
