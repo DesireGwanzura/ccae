@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CCAE Portfolio Demo | Candidate Evaluation Engine</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #38bdf8;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --border: #334155;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--accent);
+            font-size: 1.75rem;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            margin: 0.5rem 0 0 0;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            box-sizing: border-box;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        button {
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button.secondary {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            background: var(--border);
+            border-color: var(--border);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .pipeline-status {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .step-badge {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.5rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .step-badge.active {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .step-badge.completed {
+            background: #14532d;
+            border-color: var(--success);
+            color: #86efac;
+        }
+
+        pre {
+            background: #090d16;
+            border: 1px solid var(--border);
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            color: #7dd3fc;
+            max-height: 300px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Code Challenge Assessment Engine (CCAE)</h1>
+        <p class="subtitle">Interactive Portfolio Candidate Assessment Demo</p>
+    </header>
+
+    <div class="card">
+        <h3>Candidate Pipeline Config</h3>
+        <div class="form-group">
+            <label for="email">Candidate Email</label>
+            <input type="email" id="email" value="candidate@example.com" />
+        </div>
+        <div class="form-group">
+            <label for="repoUrl">GitHub Repository URL</label>
+            <input type="text" id="repoUrl" value="https://github.com/example/java-clean-code-solution.git" />
+        </div>
+        <div class="btn-group">
+            <button id="runPipelineBtn">Run Full 7-Stage Pipeline</button>
+            <button id="triggerWebhookBtn" class="secondary">Simulate GitHub Push Webhook</button>
+        </div>
+    </div>
+
+    <div class="pipeline-status" id="pipelineStatus">
+        <div class="step-badge" id="step-2">2. Assignment</div>
+        <div class="step-badge" id="step-3">3. Submission</div>
+        <div class="step-badge" id="step-4">4. Execution</div>
+        <div class="step-badge" id="step-5">5. Assessment</div>
+        <div class="step-badge" id="step-6">6. Reporting</div>
+        <div class="step-badge" id="step-7">7. Review</div>
+    </div>
+
+    <div class="card">
+        <h3>Console Output Log</h3>
+        <pre id="outputLog">Ready to run pipeline demo...</pre>
+    </div>
+</div>
+
+<script type="module">
+    import { ccaeApi } from './js/ccaeApi.js';
+
+    const logEl = document.getElementById('outputLog');
+    const runBtn = document.getElementById('runPipelineBtn');
+    const webhookBtn = document.getElementById('triggerWebhookBtn');
+
+    function log(msg) {
+        logEl.textContent += `\n[${new Date().toLocaleTimeString()}] ${msg}`;
+        logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function setStepStatus(stepId, status) {
+        const el = document.getElementById(`step-${stepId}`);
+        if (el) el.className = `step-badge ${status}`;
+    }
+
+    // 1. Full Pipeline Action
+    runBtn.addEventListener('click', async () => {
+        runBtn.disabled = true;
+        webhookBtn.disabled = true;
+        logEl.textContent = '[SYSTEM] Initializing 7-stage assessment pipeline sequence...';
+        [2, 3, 4, 5, 6, 7].forEach(s => setStepStatus(s, ''));
+
+        try {
+            setStepStatus(2, 'active');
+            log('Stage 2: Creating Clean Code Assignment...');
+            const assignment = await ccaeApi.createAssignment({
+                title: "Demo Java Challenge",
+                description: "Implement a REST microservice",
+                language: "JAVA",
+                targetVersion: "21",
+                rubrics: [{ category: "Architecture", criterion: "Clean layering", weight: 20 }]
+            });
+            const rubricList = assignment.rubrics || assignment.rubricItems || [];
+            const rubricId = rubricList.length > 0 ? rubricList[0].id : null;
+            setStepStatus(2, 'completed');
+            log(`Assignment created (ID: ${assignment.id})`);
+
+            setStepStatus(3, 'active');
+            log('Stage 3: Submitting candidate repository...');
+            const email = document.getElementById('email').value;
+            const repoUrl = document.getElementById('repoUrl').value;
+            const submission = await ccaeApi.submitSolution({
+                assignmentId: assignment.id,
+                candidateEmail: email,
+                submissionType: 'GITHUB_REPO',
+                sourceLocation: repoUrl
+            });
+            setStepStatus(3, 'completed');
+            log(`Submission ingested. Fingerprint: ${submission.sourceFingerprint.substring(0, 12)}...`);
+
+            setStepStatus(4, 'active');
+            log('Stage 4: Triggering build execution worker...');
+            const execution = await ccaeApi.triggerExecution(submission.id);
+            setStepStatus(4, 'completed');
+            log(`Execution job queued (ID: ${execution.id}, Tool: ${execution.buildTool})`);
+
+            setStepStatus(5, 'active');
+            log('Stage 5: Aggregating test results & calculating score...');
+            const rubricScoresPayload = rubricId ? [{ rubricItemId: rubricId, scoreAwarded: 20.00, notes: "Clean layering verified" }] : [];
+            const assessment = await ccaeApi.evaluateSubmission({
+                executionJobId: execution.id,
+                totalTests: 10,
+                passedTests: 10,
+                failedTests: 0,
+                skippedTests: 0,
+                protectedTestsPassed: true,
+                qualityScore: 92.00,
+                rubricScores: rubricScoresPayload
+            });
+            setStepStatus(5, 'completed');
+            log(`Assessment calculated. Final Score: ${assessment.finalScore}%`);
+
+            setStepStatus(6, 'active');
+            log('Stage 6: Generating audit report & evidence log...');
+            const report = await ccaeApi.generateReport({
+                assessmentResultId: assessment.id,
+                candidateEmail: email,
+                summaryNotes: "Demonstrated strong clean code architecture.",
+                findings: []
+            });
+            setStepStatus(6, 'completed');
+            log(`Report generated (Ref: ${report.reportReference}, Status: ${report.overallStatus})`);
+
+            setStepStatus(7, 'active');
+            log('Stage 7: Submitting evaluator review sign-off...');
+            const review = await ccaeApi.submitReview({
+                reportId: report.id,
+                reviewerEmail: "evaluator@enviro365.co.za",
+                decision: "ACCEPTED",
+                comments: "Approved for next technical round."
+            });
+            setStepStatus(7, 'completed');
+            log(`Review complete. Decision: ${review.decision}`);
+            log('[SYSTEM] Pipeline sequence finished successfully!');
+        } catch (err) {
+            log(`ERROR: ${err.message}`);
+        } finally {
+            runBtn.disabled = false;
+            webhookBtn.disabled = false;
+        }
+    });
+
+    // 2. GitHub Webhook Trigger Action
+    webhookBtn.addEventListener('click', async () => {
+        runBtn.disabled = true;
+        webhookBtn.disabled = true;
+        logEl.textContent = '[WEBHOOK] Sending simulated GitHub Push Event to /api/v1/webhooks/github/1...';
+        [2, 3, 4, 5, 6, 7].forEach(s => setStepStatus(s, ''));
+
+        try {
+            const repoUrl = document.getElementById('repoUrl').value;
+            const email = document.getElementById('email').value;
+
+            const res = await fetch('/api/v1/webhooks/github/1', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-GitHub-Event': 'push'
+                },
+                body: JSON.stringify({
+                    ref: 'refs/heads/main',
+                    repository: { id: 101, name: 'clean-code-challenge', clone_url: repoUrl },
+                    pusher: { name: 'Dev Candidate', email: email }
+                })
+            });
+
+            if (!res.ok) throw new Error(`Webhook failed: ${res.statusText}`);
+            const data = await res.json();
+
+            setStepStatus(3, 'completed');
+            setStepStatus(4, 'completed');
+            log(`[WEBHOOK SUCCESS] Auto-created Submission #${data.submissionId} and Execution Job #${data.executionJobId}`);
+            log(`Fingerprint: ${data.fingerprint}`);
+        } catch (err) {
+            log(`[WEBHOOK ERROR]: ${err.message}`);
+        } finally {
+            runBtn.disabled = false;
+            webhookBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>
