@@ -20,23 +20,32 @@ logging:
     org.enviro.cca: INFO
 
 management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
   prometheus:
     metrics:
       export:
         enabled: false
 
 spring:
+  docker:
+    compose:
+      enabled: false
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      poolName: Hikari
+      auto-commit: false
   devtools:
     restart:
       enabled: false
     livereload:
       enabled: false
-  datasource:
-    type: com.zaxxer.hikari.HikariDataSource
-    url: jdbc:postgresql://localhost:5432/ccae
-    hikari:
-      poolName: Hikari
-      auto-commit: false
   # Replace by 'prod, faker' to add the faker context and have sample data loaded in production
 
 # ===================================================================
@@ -79,7 +88,7 @@ jhipster:
   cache: # Cache configuration
     redis: # Redis configuration
       expiration: 3600 # By default objects stay 1 hour (in seconds) in the cache
-      server: redis://localhost:6379
+      server: ${REDIS_URL:redis://redis:6379}
       cluster: false
       # server: redis://localhost:6379,redis://localhost:16379,redis://localhost:26379
       # cluster: true
