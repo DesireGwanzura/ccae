@@ -154,3 +154,14 @@ coverage/
 target/
 build/
 .env
+.env.*
+!.env.example
+
+# Private certificates and keystores must be supplied at runtime, never committed.
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.pem
+*.key
+/src/main/resources/config/tls/
