@@ -6,7 +6,7 @@ The container starts with the `prod` Spring profile. Supply these environment va
 - `DB_USERNAME`: dedicated PostgreSQL runtime user.
 - `DB_PASSWORD`: PostgreSQL runtime password.
 - `REDIS_URL`: Redis connection URL; defaults to `redis://redis:6379` when the host is named `redis`.
-- `JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET`: base64-encoded random 32-byte HMAC signing key. Generate a new value with `openssl rand -base64 32`; do not reuse a development key or commit it.
+- `JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET`: base64-encoded random 64-byte HMAC signing key for HS512. Generate a new value with `openssl rand -base64 64`; do not reuse a development key or commit it.
 
 The production profile disables Spring Boot Docker Compose management, uses Flyway migrations, and exposes only `/management/health` and `/management/info`. The Docker healthcheck uses `/management/health/readiness`.
 
